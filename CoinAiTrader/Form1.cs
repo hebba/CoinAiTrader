@@ -1,3 +1,4 @@
+using CoinAiTrade.Live.Services;
 using CoinAiTrade.Services;
 using CoinAiTrade.Services;
 using CoinAiTrade.TopCoinSync.Services;
@@ -10,6 +11,8 @@ namespace CoinAiTrader
     {
         private SchedulerService? _scheduler;
         private System.Windows.Forms.Timer? _autoRefreshTimer;
+
+        private LiveDataCollectorService? _liveCollector;
 
 
         public Form1()
@@ -79,7 +82,10 @@ namespace CoinAiTrader
                 bool alignToHour = config.GetValue<bool>("TopCoinSync:AlignToHour", true);
                 int startOffsetMinutes = config.GetValue<int>("TopCoinSync:StartOffsetMinutes", 3);
                 bool runImmediately = config.GetValue<bool>("TopCoinSync:RunImmediately", false);
+                
 
+                if (Global.VERBOSE_LOG)
+                    Console.WriteLine("[BOOT] appsettings.json loaded.");
 
                 if (enabled)
                 {
@@ -92,6 +98,9 @@ namespace CoinAiTrader
                         runImmediately: runImmediately
                     );
                     _scheduler.Start();
+
+                    _liveCollector = new CoinAiTrade.Live.Services.LiveDataCollectorService(ConfigLoader.Config);
+                    await _liveCollector.StartAsync();
                 }
 
                 // (선택) 즉시 수동 실행 버튼 연결 예:
@@ -306,5 +315,15 @@ ORDER BY Rank ASC;", c);
             this.Cursor = enabled ? Cursors.Default : Cursors.WaitCursor;
         }
 
+        private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            try
+            {
+                if (_scheduler != null)
+                    await _scheduler.StopAsync();
+                _liveCollector?.Stop();
+            }
+            catch { /* ignore */ }
+        }
     }
 }
