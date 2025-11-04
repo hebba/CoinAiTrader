@@ -1,9 +1,4 @@
-﻿// File: Indicators.Momentum.cs
-// Target: .NET 8 (C# 12)
-// Note: Momentum/oscillator indicators implemented with decimal-only math (no double).
-//       Safe null handling, division-by-zero guards, and simple stream-friendly states included.
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace CoinAiTrader.Trading.Indicators
